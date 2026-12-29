@@ -1,5 +1,25 @@
 # Malickland 2.0 Work Log
 
+## 2026-12-28 - Clear dev-tooling dependency advisories (Claude)
+
+### Objective
+
+Clear the 3 packages `npm audit` reports: `cross-spawn` (critical, Windows-only command injection: GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f), `semver` (moderate ReDoS: GHSA-rfgr-cjwv-66j6) and `minimatch` (low: GHSA-3924-r96c-gp9w).
+
+### Changes Made
+
+- `package-lock.json` only: `cross-spawn` 7.0.6 -> 7.1.2, `semver` 7.7.4/7.8.5 -> 7.8.6 and 6.3.1 -> 6.3.2, `minimatch` 11.0.9 -> 11.0.13. `package.json` is unchanged.
+- Resolved with `npm update cross-spawn minimatch semver --before=2026-12-14`, so no release younger than two weeks is pulled in.
+
+### Verification
+
+- `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run test:contact` (26/26), `npm run test:worker` (7/7), `npm audit` and `npm audit --omit=dev` (0 vulnerabilities) passed; `npm audit signatures` verified 377 packages.
+- `npm run build` NOT verified locally: the sandbox cannot reach Google Fonts. `npm run test:public-pages` needs that build, so it was NOT RUN. The Vercel preview build on the PR is the proof.
+
+### Remaining Risks
+
+- Low. `cross-spawn` and `minimatch` are reached only through ESLint tooling; `semver` is also reached through `sharp`.
+
 ## 2026-11-27 - Post-push review of 80d9a41 / 7a85bfb (Claude)
 
 ### Objective
